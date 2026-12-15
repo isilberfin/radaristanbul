@@ -16,7 +16,6 @@ Varsayılan olarak Sinema, Aile ve İBB Enstitü (İSMEK) kursları gelmez.
 |---|---|
 | `etkinlik_maili.py` | Asıl program (sadece Python standart kütüphanesi) |
 | `.env.example` | Ayar örneği — `.env` olarak kopyalayıp doldur |
-| `kur.sh` / `kaldir.sh` | Mac'te zamanlanmış görevi kurar / kaldırır |
 | `railway.json` | Railway cron ayarı (06:00 UTC = 09:00 TR) |
 | `requirements.txt` | Railway için saat dilimi verisi |
 
@@ -25,7 +24,7 @@ Varsayılan olarak Sinema, Aile ve İBB Enstitü (İSMEK) kursları gelmez.
 |---|---|
 | `MAIL_TO` | Mailin gideceği adres |
 | `RESEND_API_KEY` | Doluysa Resend ile gönderir (Railway için gerekli) |
-| `MAIL_SENDER`, `MAIL_PASSWORD` | Resend yoksa Gmail + Uygulama Şifresi ile gönderir |
+| `MAIL_SENDER`, `MAIL_PASSWORD` | Resend yoksa Gmail + Uygulama Şifresi ile gönderir (Railway Hobby'de çalışmaz) |
 | `SEHIR` | `istanbul`, `ankara`, `izmir` … |
 | `AKSAM_SAATI` | Hafta içi bu saat ve sonrası (varsayılan 18) |
 | `HARIC_KATEGORILER` | Gelmeyecek kategoriler: 1=Sahne 2=Müzik 3=Sinema 4=Müze 5=Aile 6=Sanat 7=Spor 8=Diğer 13=Eğitim 16=Tiyatro |
@@ -35,11 +34,6 @@ Varsayılan olarak Sinema, Aile ve İBB Enstitü (İSMEK) kursları gelmez.
 ## Kullanım
 - Önizleme (mail atmaz): `python3 etkinlik_maili.py gunluk --onizle` / `haftalik --onizle`
 - Hemen gönder: `python3 etkinlik_maili.py gunluk --zorla`
-
-### Mac'te
-`./kur.sh` → her gün otomatik çalışır. Log: `~/Library/Application Support/radar-etkinlik/log.txt`.
-`.env` veya kodu değiştirince tekrar `./kur.sh`. Kaldırmak için `./kaldir.sh`.
-Mac kapalıysa mail gitmez; uykudaysa uyanınca gönderir.
 
 ### Railway'de
 Repo'yu bağla, Variables'a ayarları gir. Cron `railway.json`'dan gelir.
