@@ -1,7 +1,7 @@
 {
   "$schema": "https://railway.com/railway.schema.json",
   "deploy": {
-    "startCommand": "python radar_mail.py otomatik",
+    "startCommand": "python etkinlik_maili.py otomatik",
     "cronSchedule": "0 6 * * 0-5",
     "restartPolicyType": "NEVER"
   }

@@ -1,47 +1,51 @@
 #!/bin/bash
-# Zamanlanmış görevi kurar / günceller.
+# Mac'te zamanlanmış görevi kurar / günceller.
 # Pzt-Cuma ve Pazar 09:00'da çalışır (Cumartesi çalışmaz).
 # .env veya kodu değiştirdikten sonra tekrar çalıştır: ./kur.sh
 set -e
-SRC="$(cd "$(dirname "$0")" && pwd)"
-DEST="$HOME/Library/Application Support/radar-etkinlik"   # macOS, arka plan görevlerinin Masaüstüne erişimini engellediği için buraya kopyalanır
-LABEL="com.radar-etkinlik.mail"
-PLIST="$HOME/Library/LaunchAgents/$LABEL.plist"
+PROJE="$(cd "$(dirname "$0")" && pwd)"
+# macOS arka plan görevlerinin Masaüstüne erişimini engellediği için buraya kopyalanır
+HEDEF="$HOME/Library/Application Support/radar-etkinlik"
+ETIKET="com.radar-etkinlik.mail"
+GOREV_DOSYASI="$HOME/Library/LaunchAgents/$ETIKET.plist"
 
-[ -f "$SRC/.env" ] || { echo ".env yok. .env.example'ı .env olarak kopyalayıp doldur."; exit 1; }
+[ -f "$PROJE/.env" ] || { echo ".env yok. .env.example'ı .env olarak kopyalayıp doldur."; exit 1; }
 
-PY=""
-for p in /usr/bin/python3 /usr/local/bin/python3 /Library/Frameworks/Python.framework/Versions/Current/bin/python3 "$(command -v python3)"; do
-  [ -x "$p" ] || continue
-  if "$p" -c "import zoneinfo,urllib.request;zoneinfo.ZoneInfo('Europe/Istanbul');urllib.request.urlopen(urllib.request.Request('https://www.radarturkiye.com',headers={'User-Agent':'Mozilla/5.0'}),timeout=20)" 2>/dev/null; then PY="$p"; break; fi
+PYTHON=""
+for aday in /usr/bin/python3 /usr/local/bin/python3 /Library/Frameworks/Python.framework/Versions/Current/bin/python3 "$(command -v python3)"; do
+  [ -x "$aday" ] || continue
+  if "$aday" -c "import zoneinfo,urllib.request;zoneinfo.ZoneInfo('Europe/Istanbul');urllib.request.urlopen(urllib.request.Request('https://www.radarturkiye.com',headers={'User-Agent':'Mozilla/5.0'}),timeout=20)" 2>/dev/null; then
+    PYTHON="$aday"; break
+  fi
 done
-[ -n "$PY" ] || { echo "Uygun python3 bulunamadı (internet/SSL kontrol et)."; exit 1; }
-echo "Python: $PY"
+[ -n "$PYTHON" ] || { echo "Uygun python3 bulunamadı (internet/SSL kontrol et)."; exit 1; }
+echo "Python: $PYTHON"
 
-mkdir -p "$DEST" "$HOME/Library/LaunchAgents"
-cp "$SRC/radar_mail.py" "$SRC/.env" "$DEST/"
-chmod 600 "$DEST/.env"
+mkdir -p "$HEDEF" "$HOME/Library/LaunchAgents"
+rm -f "$HEDEF/radar_mail.py"   # eski sürümün dosyası
+cp "$PROJE/etkinlik_maili.py" "$PROJE/.env" "$HEDEF/"
+chmod 600 "$HEDEF/.env"
 
-INTERVALS=""
-for wd in 0 1 2 3 4 5; do   # 0=Pazar, 1=Pzt ... 5=Cuma
-  INTERVALS+="<dict><key>Weekday</key><integer>$wd</integer><key>Hour</key><integer>9</integer><key>Minute</key><integer>0</integer></dict>"
+ZAMANLAR=""
+for gun in 0 1 2 3 4 5; do   # 0=Pazar, 1=Pazartesi ... 5=Cuma
+  ZAMANLAR+="<dict><key>Weekday</key><integer>$gun</integer><key>Hour</key><integer>9</integer><key>Minute</key><integer>0</integer></dict>"
 done
 
-cat > "$PLIST" <<EOF
+cat > "$GOREV_DOSYASI" <<EOF
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0"><dict>
-  <key>Label</key><string>$LABEL</string>
+  <key>Label</key><string>$ETIKET</string>
   <key>ProgramArguments</key><array>
-    <string>$PY</string><string>$DEST/radar_mail.py</string><string>otomatik</string>
+    <string>$PYTHON</string><string>$HEDEF/etkinlik_maili.py</string><string>otomatik</string>
   </array>
-  <key>StartCalendarInterval</key><array>$INTERVALS</array>
-  <key>StandardOutPath</key><string>$DEST/log.txt</string>
-  <key>StandardErrorPath</key><string>$DEST/log.txt</string>
+  <key>StartCalendarInterval</key><array>$ZAMANLAR</array>
+  <key>StandardOutPath</key><string>$HEDEF/log.txt</string>
+  <key>StandardErrorPath</key><string>$HEDEF/log.txt</string>
 </dict></plist>
 EOF
 
-launchctl bootout "gui/$(id -u)/$LABEL" 2>/dev/null || true
-launchctl bootstrap "gui/$(id -u)" "$PLIST"
-echo "Kuruldu. Log: $DEST/log.txt"
-echo "Hemen test için: launchctl kickstart gui/$(id -u)/$LABEL"
+launchctl bootout "gui/$(id -u)/$ETIKET" 2>/dev/null || true
+launchctl bootstrap "gui/$(id -u)" "$GOREV_DOSYASI"
+echo "Kuruldu. Log: $HEDEF/log.txt"
+echo "Hemen test için: launchctl kickstart gui/$(id -u)/$ETIKET"
