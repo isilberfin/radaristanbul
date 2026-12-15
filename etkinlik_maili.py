@@ -284,10 +284,12 @@ def html_olustur(baslik, bolumler, yazilar=None):
                          f'{y["tarih"].day} {AYLAR[y["tarih"].month - 1]}</span>'
                          f'<div style="color:#666;font-size:13px;margin-top:2px">{k(y["ozet"])}</div></div>')
 
+    gun_seridi = len(bolumler) > 1   # günlük mailde tek gün var, şerit gereksiz
     for gun_basligi, etkinlikler in bolumler:
-        parca.append(f'<h3 style="background:linear-gradient(90deg,#6b21a8,#c026d3);background-color:#7e22ce;color:#fff;'
-                     f'padding:9px 12px;border-radius:6px;margin:26px 0 6px">'
-                     f'{k(gun_basligi)} <span style="opacity:.75;font-weight:normal">({len(etkinlikler)})</span></h3>')
+        if gun_seridi:
+            parca.append(f'<h3 style="background:linear-gradient(90deg,#6b21a8,#c026d3);background-color:#7e22ce;'
+                         f'color:#fff;padding:9px 12px;border-radius:6px;margin:26px 0 6px">'
+                         f'{k(gun_basligi)} <span style="opacity:.75;font-weight:normal">({len(etkinlikler)})</span></h3>')
         if not etkinlikler:
             parca.append('<p style="color:#888;margin:4px 10px">Etkinlik bulunamadı.</p>')
             continue
@@ -318,7 +320,8 @@ def metin_olustur(baslik, bolumler, yazilar=None):
         satirlar += [f"- {y['baslik']}\n  {y['link']}" for y in yazilar] or ["Bu hafta yeni yazı yok."]
         satirlar.append("")
     for gun_basligi, etkinlikler in bolumler:
-        satirlar.append(f"===== {gun_basligi} ({len(etkinlikler)}) =====")
+        if len(bolumler) > 1:
+            satirlar.append(f"===== {gun_basligi} ({len(etkinlikler)}) =====")
         for kategori, grup in kategoriye_gore(etkinlikler):
             satirlar += ["", f"-- {kategori} --"]
             for e in grup:
